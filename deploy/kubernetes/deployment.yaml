@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pipelineforge
+  namespace: pipelineforge
+  labels: {app: pipelineforge}
+spec:
+  replicas: 1            # single-writer JSON store; do not scale out
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: pipelineforge}
+  template:
+    metadata:
+      labels: {app: pipelineforge}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: pipelineforge
+          image: pipelineforge:local   # push to your own registry and pin by digest
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: PF_TOKEN_FILE, value: /var/run/pipelineforge/token}
+          ports:
+            - {name: http, containerPort: 8059}
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: tmp, mountPath: /tmp}
+            - {name: token, mountPath: /var/run/pipelineforge, readOnly: true}
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: pipelineforge-data}
+        - name: tmp
+          emptyDir: {}
+        - name: token
+          secret:
+            secretName: pipelineforge-admin-token
+            defaultMode: 0400

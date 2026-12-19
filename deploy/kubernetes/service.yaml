@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: pipelineforge
+  namespace: pipelineforge
+spec:
+  type: ClusterIP
+  selector: {app: pipelineforge}
+  ports:
+    - {name: http, port: 8059, targetPort: http}

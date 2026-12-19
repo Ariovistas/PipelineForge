@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 226" width="760" height="226" font-family="Inter, Segoe UI, Arial, sans-serif">
+<rect width="760" height="226" rx="10" fill="#ffffff" stroke="#dbe2ea"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#0f1b2d">p95 latency vs the plan's targets</text>
+<text x="24" y="52" font-size="12" fill="#5b6b80">milliseconds, log scale · bar = measured p95 · dark tick = target</text>
+<line x1="230.0" y1="64" x2="230.0" y2="180" stroke="#eef2f6"/>
+<text x="230.0" y="198" font-size="11" fill="#5b6b80" text-anchor="middle">0.1</text>
+<line x1="352.5" y1="64" x2="352.5" y2="180" stroke="#eef2f6"/>
+<text x="352.5" y="198" font-size="11" fill="#5b6b80" text-anchor="middle">1</text>
+<line x1="475.0" y1="64" x2="475.0" y2="180" stroke="#eef2f6"/>
+<text x="475.0" y="198" font-size="11" fill="#5b6b80" text-anchor="middle">10</text>
+<line x1="597.5" y1="64" x2="597.5" y2="180" stroke="#eef2f6"/>
+<text x="597.5" y="198" font-size="11" fill="#5b6b80" text-anchor="middle">100</text>
+<line x1="720.0" y1="64" x2="720.0" y2="180" stroke="#eef2f6"/>
+<text x="720.0" y="198" font-size="11" fill="#5b6b80" text-anchor="middle">1000</text>
+<text x="24" y="91" font-size="13" fill="#0f1b2d">compile 100 jobs / ~480 edges</text>
+<text x="24" y="107" font-size="11" fill="#5b6b80">n=30 · p50 1.24 ms</text>
+<rect x="230" y="82" width="193.8" height="18" rx="3" fill="#2f6fde"/>
+<text x="429.8" y="95" font-size="12" fill="#0f1b2d">3.82 ms</text>
+<line x1="597.5" y1="76" x2="597.5" y2="106" stroke="#0f1b2d" stroke-width="2.5"/>
+<text x="597.5" y="118" font-size="11" fill="#0f1b2d" text-anchor="middle">target 100</text>
+<text x="24" y="149" font-size="13" fill="#0f1b2d">claim with 200 ready tasks</text>
+<text x="24" y="165" font-size="11" fill="#5b6b80">n=200 · p50 3.07 ms</text>
+<rect x="230" y="140" width="206.0" height="18" rx="3" fill="#2f6fde"/>
+<text x="442.0" y="153" font-size="12" fill="#0f1b2d">4.80 ms</text>
+<line x1="646.2" y1="134" x2="646.2" y2="164" stroke="#0f1b2d" stroke-width="2.5"/>
+<text x="646.2" y="176" font-size="11" fill="#0f1b2d" text-anchor="middle">target 250</text>
+</svg>

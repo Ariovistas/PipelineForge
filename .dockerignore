@@ -1,0 +1,7 @@
+.git
+bin
+ui/node_modules
+.pipelineforge-demo
+docs/screenshots
+*.tar.gz
+secrets

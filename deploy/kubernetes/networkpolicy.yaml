@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: pipelineforge
+  namespace: pipelineforge
+spec:
+  podSelector:
+    matchLabels: {app: pipelineforge}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {pipelineforge-client: "true"}
+      ports:
+        - {port: 8059, protocol: TCP}
+  egress:
+    - ports:   # DNS
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+    - ports:   # HTTPS for git fetches from your Git host
+        - {port: 443, protocol: TCP}

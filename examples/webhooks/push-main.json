@@ -1,0 +1,5 @@
+{
+  "ref": "refs/heads/main",
+  "after": "@HEAD@",
+  "repository": {"name": "fixture-site"}
+}

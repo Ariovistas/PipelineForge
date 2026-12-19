@@ -1,0 +1,33 @@
+# PipelineForge fixture pipeline (synthetic demo repository).
+# The image digest labels the pinned toolchain. The beta runner executes
+# argv on the host with a scrubbed environment instead of inside a VM.
+version: 1
+name: fixture-site
+jobs:
+  lint:
+    image: registry.local/pf/toolchain@sha256:f1ece170ab47cb1800d2eb8aa678534c816e4fa5f7eba88f04dc8f5aac0ae80e
+    argv: ["sh", "scripts/lint.sh"]
+    timeout_seconds: 60
+  test:
+    needs: [lint]
+    image: registry.local/pf/toolchain@sha256:f1ece170ab47cb1800d2eb8aa678534c816e4fa5f7eba88f04dc8f5aac0ae80e
+    argv: ["sh", "scripts/test.sh"]
+    outputs: [{name: junit, path: out/junit.xml}]
+    timeout_seconds: 120
+  bundle:
+    needs: [lint]
+    image: registry.local/pf/toolchain@sha256:f1ece170ab47cb1800d2eb8aa678534c816e4fa5f7eba88f04dc8f5aac0ae80e
+    argv: ["sh", "scripts/bundle.sh"]
+    cache: true
+    resources: small
+    outputs: [{name: bundle, path: out/bundle.txt}]
+    timeout_seconds: 60
+  package:
+    needs: [test, bundle]
+    image: registry.local/pf/toolchain@sha256:f1ece170ab47cb1800d2eb8aa678534c816e4fa5f7eba88f04dc8f5aac0ae80e
+    argv: ["sh", "scripts/package.sh"]
+    resources: medium
+    outputs:
+      - name: site
+        path: out/index.html
+    timeout_seconds: 120

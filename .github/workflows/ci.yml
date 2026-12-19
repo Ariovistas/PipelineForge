@@ -1,0 +1,92 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Git identity for test repositories
+        run: |
+          git config --global user.name "CI"
+          git config --global user.email "ci@pipelineforge.invalid"
+      - name: gofmt
+        run: test -z "$(gofmt -l cmd internal)" || (gofmt -l cmd internal && exit 1)
+      - name: go vet
+        run: go vet ./...
+      - name: Tests (race detector)
+        run: go test -race -count=1 ./...
+      - name: Fuzz smoke (15s per target)
+        run: |
+          go test ./internal/compiler -run '^$' -fuzz '^FuzzCompile$'    -fuzztime 15s
+          go test ./internal/yamlite  -run '^$' -fuzz '^FuzzParse$'      -fuzztime 15s
+          go test ./internal/junit    -run '^$' -fuzz '^FuzzParse$'      -fuzztime 15s
+          go test ./internal/logs     -run '^$' -fuzz '^FuzzRedactLine$' -fuzztime 15s
+      - name: Build
+        run: go build -trimpath -o bin/pfctl ./cmd/pfctl
+      - name: Demo (39 end-to-end checks on synthetic data)
+        run: ./bin/pfctl --data "$RUNNER_TEMP/pf-demo" demo
+      - name: Doctor
+        run: ./bin/pfctl --data "$RUNNER_TEMP/pf-demo" doctor
+      - name: Webhook walkthrough
+        run: scripts/webhook-walkthrough.sh
+      - name: Benchmarks against the plan's targets
+        run: ./bin/pfctl --data "$RUNNER_TEMP/pf-bench" bench
+
+  ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Embedded UI is up to date
+        working-directory: .
+        run: |
+          if [ -n "$(git status --porcelain -- internal/api/ui)" ]; then
+            git status --short -- internal/api/ui
+            echo "Run 'make ui' and commit internal/api/ui"; exit 1
+          fi
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [go, ui]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t pipelineforge:ci .
+      - name: Run with demo data and wait for healthy
+        run: |
+          docker run -d --name pf -e PF_SEED_DEMO=1 -p 127.0.0.1:8059:8059 pipelineforge:ci
+          for i in $(seq 1 40); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' pf); echo "$s"
+            [ "$s" = healthy ] && break; sleep 3
+          done
+          [ "$s" = healthy ] || (docker logs pf; exit 1)
+      - name: Health and readiness from the host
+        run: |
+          curl -fsS http://127.0.0.1:8059/healthz
+          curl -fsS http://127.0.0.1:8059/readyz
+      - name: API refuses requests without a token
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8059/v1/runs)" = 401

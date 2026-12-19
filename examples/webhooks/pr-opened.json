@@ -1,0 +1,7 @@
+{
+  "action": "opened",
+  "number": 42,
+  "sequence": 1,
+  "repository": {"name": "fixture-site"},
+  "pull_request": {"number": 42, "head": {"sha": "@HEAD@"}}
+}

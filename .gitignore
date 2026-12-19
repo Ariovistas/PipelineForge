@@ -1,0 +1,28 @@
+# build output
+/bin/
+/dist/
+/pfctl
+/pfd
+*.exe
+
+# local data and demo output
+/.pipelineforge/
+.pipelineforge-demo/
+demo-out/
+
+# never commit keys or secrets
+keys/
+*.ed25519
+.env
+*.pem
+
+# editors
+.idea/
+.vscode/
+.DS_Store
+
+# web UI dependencies (the built UI in internal/api/ui is committed)
+node_modules/
+
+# docker compose secret files
+secrets/

@@ -1,0 +1,25 @@
+# A pipeline change PipelineForge must deny before anything is queued:
+# a privileged option, an output path that escapes out/, and an image
+# pinned only by tag. Try: pfctl pipeline validate examples/pipelines/unsafe.yml
+version: 1
+name: fixture-site
+jobs:
+  lint:
+    image: registry.local/pf/toolchain@sha256:f1ece170ab47cb1800d2eb8aa678534c816e4fa5f7eba88f04dc8f5aac0ae80e
+    argv: ["sh", "scripts/lint.sh"]
+    privileged: true
+    timeout_seconds: 60
+  test:
+    needs: [lint]
+    image: registry.local/pf/toolchain@sha256:f1ece170ab47cb1800d2eb8aa678534c816e4fa5f7eba88f04dc8f5aac0ae80e
+    argv: ["sh", "scripts/test.sh"]
+    outputs: [{name: junit, path: ../../home/.ssh/id_rsa}]
+    timeout_seconds: 120
+  package:
+    needs: [test]
+    image: registry.local/pf/toolchain:latest
+    argv: ["sh", "scripts/package.sh"]
+    outputs:
+      - name: site
+        path: out/index.html
+    timeout_seconds: 120

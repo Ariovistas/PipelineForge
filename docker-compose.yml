@@ -1,0 +1,33 @@
+# Local PipelineForge with the synthetic demo data loaded.
+#   docker compose up --build
+# Then open the "Open:" link from the logs, replacing 0.0.0.0 with 127.0.0.1:
+#   docker compose logs pipelineforge | grep Open:
+services:
+  pipelineforge:
+    build: .
+    image: pipelineforge:local
+    environment:
+      PF_SEED_DEMO: "1"
+      # Uncomment to use a fixed admin token instead of a one-time bootstrap
+      # token. Create the file yourself (24+ random characters); never commit it.
+      # PF_TOKEN_FILE: /run/secrets/pf_admin_token
+    ports:
+      - "127.0.0.1:8059:8059"   # loopback only on the host
+    volumes:
+      - pf-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    # secrets:
+    #   - pf_admin_token
+
+volumes:
+  pf-data:
+
+# secrets:
+#   pf_admin_token:
+#     file: ./secrets/pf_admin_token.txt
